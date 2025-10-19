@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Normal Cell Configuration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background-color: #1a1a1a;
+            color: #fff;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .controls-panel {
+            width: 320px;
+            background: #2a2a2a;
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 2px solid #444;
+        }
+
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        canvas {
+            border: 3px solid #6B4C8A;
+            border-radius: 10px;
+            max-width: 100%;
+            max-height: 100%;
+            background: #D3D3D3;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #9B7EBD;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #ccc;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: #444;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #9B7EBD;
+            cursor: pointer;
+        }
+
+        .control-group input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #9B7EBD;
+            cursor: pointer;
+            border: none;
+        }
+
+        .value-display {
+            display: inline-block;
+            float: right;
+            font-size: 12px;
+            color: #9B7EBD;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #9B7EBD;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #444;
+        }
+
+        .section-title:first-child {
+            margin-top: 0;
+        }
+
+        .reset-button {
+            width: 100%;
+            padding: 12px;
+            background: #6B4C8A;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+
+        .reset-button:hover {
+            background: #7B5C9A;
+        }
+
+        .reset-button:active {
+            background: #5B3C7A;
+        }
+
+        .info-box {
+            background: #333;
+            border-left: 3px solid #9B7EBD;
+            padding: 12px;
+            font-size: 12px;
+            color: #aaa;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+
+        .divide-button {
+            width: 100%;
+            padding: 12px;
+            background: #E8743B;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.2s;
+        }
+
+        .divide-button:hover {
+            background: #F88549;
+        }
+
+        .divide-button:active {
+            background: #D86431;
+        }
+
+        .divide-button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .value-display-orange {
+            color: #E8743B;
+        }
+
+        .range-orange::-webkit-slider-thumb {
+            background: #E8743B;
+        }
+
+        .range-orange::-moz-range-thumb {
+            background: #E8743B;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls-panel">
+        <h1>Normal Cells</h1>
+        <p class="subtitle">Enter number of cells to render</p>
+        
+        <div class="control-group">
+            <label>
+                Number of Cells
+                <span class="value-display" id="numCellsValue">18</span>
+            </label>
+            <input type="range" id="numCells" min="1" max="72" step="1" value="18">
+        </div>
+
+        <div class="control-group">
+            <label>
+                Number of Abnormal Cells
+                <span class="value-display value-display-orange" id="numAbnormalCellsValue">0</span>
+            </label>
+            <input type="range" id="numAbnormalCells" min="0" max="18" step="1" value="0" class="range-orange">
+        </div>
+
+        <button class="divide-button" onclick="divideCells()" id="divideButton">Divide Cells</button>
+        <button class="reset-button" onclick="resetToDefaults()">Reset to Default (18)</button>
+
+        <div class="info-box">
+            💡 Cells are automatically arranged in an optimal grid layout as you adjust the count. Click "Divide Cells" to watch them split!
+        </div>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="cellCanvas" width="800" height="600"></canvas>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="normal-cells-shader.js"></script>
+</body>
+</html>
+
